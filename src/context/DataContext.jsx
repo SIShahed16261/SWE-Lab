@@ -118,6 +118,36 @@ export const DataProvider = ({ children }) => {
         }
     };
 
+    const cancelBooking = async (bookingId) => {
+        console.log('Attempting to delete booking:', bookingId);
+        try {
+            const { error, count } = await supabase
+                .from('bookings')
+                .delete({ count: 'exact' }) // Request count of deleted rows
+                .eq('id', bookingId);
+
+            console.log('Delete response:', { error, count });
+
+            if (error) {
+                console.error('Supabase Delete Error:', error);
+                throw error;
+            }
+
+            // If count is 0, it means no rows were deleted (likely ID mismatch or RLS)
+            if (count === 0) {
+                console.warn('Delete operation returned 0 rows affected. RLS may be blocking this.');
+                alert('Could not delete booking. Permission denied or booking not found.');
+                return;
+            }
+
+            alert('Booking Removed Successfully.');
+            fetchBookings(); // Refresh UI
+        } catch (err) {
+            console.error("Error removing booking:", err);
+            alert('Failed to remove: ' + err.message);
+        }
+    };
+
     // Availability Management
     const getExpertAvailability = async (expertId) => {
         const { data, error } = await supabase
@@ -160,7 +190,7 @@ export const DataProvider = ({ children }) => {
     };
 
     return (
-        <DataContext.Provider value={{ experts, bookings, addBooking, getExpertAvailability, addAvailabilitySlot, removeAvailabilitySlot }}>
+        <DataContext.Provider value={{ experts, bookings, addBooking, cancelBooking, getExpertAvailability, addAvailabilitySlot, removeAvailabilitySlot }}>
             {!loading && children}
         </DataContext.Provider>
     );
