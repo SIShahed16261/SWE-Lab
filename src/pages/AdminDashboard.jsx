@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabase';
+import Swal from 'sweetalert2';
 
 const AdminDashboard = () => {
     const [view, setView] = useState('pending'); // 'pending', 'users', 'monitor'
@@ -47,16 +48,31 @@ const AdminDashboard = () => {
     const approveExpert = async (id) => {
         const { error } = await supabase.from('profiles').update({ status: 'active' }).eq('id', id);
         if (!error) {
-            alert('Expert approved!');
+            Swal.fire({
+                title: "Success",
+                text: "Expert approved!",
+                icon: "success",
+                draggable: true
+            });
             fetchData();
         }
     };
 
     const rejectExpert = async (id) => {
-        if (!window.confirm('Reject application?')) return;
+        const result = await Swal.fire({
+            title: "Reject Application?",
+            text: "This action cannot be undone.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Yes, reject it"
+        });
+
+        if (!result.isConfirmed) return;
+
         const { error } = await supabase.from('profiles').update({ status: 'rejected' }).eq('id', id);
         if (!error) {
-            alert('Expert rejected.');
+            Swal.fire("Rejected", "Expert application rejected.", "success");
             fetchData();
         }
     };

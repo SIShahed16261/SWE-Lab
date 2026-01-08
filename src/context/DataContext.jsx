@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../supabase';
+import Swal from 'sweetalert2';
 
 const DataContext = createContext(null);
 
@@ -110,11 +111,21 @@ export const DataProvider = ({ children }) => {
             console.log('Insert response:', { data, error });
 
             if (error) throw error;
-            alert('Booking Confirmed and Saved!');
+            Swal.fire({
+                title: "Success",
+                text: "Booking Confirmed and Saved!",
+                icon: "success",
+                draggable: true // Center is default
+            });
             fetchBookings(); // Refresh locally
         } catch (err) {
             console.error("Error adding booking: ", err);
-            alert('Failed to save booking: ' + err.message);
+            Swal.fire({
+                title: "Error",
+                text: 'Failed to save booking: ' + err.message,
+                icon: "error",
+                draggable: true
+            });
         }
     };
 
@@ -136,15 +147,30 @@ export const DataProvider = ({ children }) => {
             // If count is 0, it means no rows were deleted (likely ID mismatch or RLS)
             if (count === 0) {
                 console.warn('Delete operation returned 0 rows affected. RLS may be blocking this.');
-                alert('Could not delete booking. Permission denied or booking not found.');
+                Swal.fire({
+                    title: "Error",
+                    text: 'Could not delete booking. Permission denied or booking not found.',
+                    icon: "error",
+                    draggable: true
+                });
                 return;
             }
 
-            alert('Booking Removed Successfully.');
+            Swal.fire({
+                title: "Deleted!",
+                text: "Booking Removed Successfully.",
+                icon: "success",
+                draggable: true
+            });
             fetchBookings(); // Refresh UI
         } catch (err) {
             console.error("Error removing booking:", err);
-            alert('Failed to remove: ' + err.message);
+            Swal.fire({
+                title: "Error",
+                text: 'Failed to remove: ' + err.message,
+                icon: "error",
+                draggable: true
+            });
         }
     };
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../supabase';
+import Swal from 'sweetalert2';
 
 const Signup = () => {
     const [formData, setFormData] = useState({
@@ -78,7 +79,12 @@ const Signup = () => {
                 }
 
                 if (formData.role === 'expert') {
-                    alert('Application submitted! Pending admin approval.');
+                    Swal.fire({
+                        title: "Application Submitted",
+                        text: "Pending admin approval.",
+                        icon: "success",
+                        draggable: true
+                    });
                     navigate('/expert/dashboard');
                 } else {
                     navigate('/dashboard');

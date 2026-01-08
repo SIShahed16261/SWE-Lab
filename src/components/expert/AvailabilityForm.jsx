@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import Swal from 'sweetalert2';
 
 const AvailabilityForm = () => {
     const { user } = useAuth();
@@ -58,13 +59,29 @@ const AvailabilityForm = () => {
     };
 
     const removeSlot = async (id) => {
-        if (!window.confirm('Remove this slot?')) return;
+        const result = await Swal.fire({
+            title: "Are you sure?",
+            text: "Remove this availability slot?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Yes, delete it!"
+        });
+
+        if (!result.isConfirmed) return;
 
         try {
             await removeAvailabilitySlot(id);
             setSlots(slots.filter(s => s.id !== id));
+            Swal.fire({
+                title: "Deleted!",
+                text: "Slot has been removed.",
+                icon: "success",
+                timer: 1500
+            });
         } catch (err) {
-            alert('Failed to delete slot: ' + err.message);
+            Swal.fire("Error", 'Failed to delete slot: ' + err.message, "error");
         }
     };
 

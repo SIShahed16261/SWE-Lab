@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../supabase';
+import Swal from 'sweetalert2';
 
 const MeetingRoom = () => {
     const { bookingId } = useParams();
@@ -116,7 +117,12 @@ const MeetingRoom = () => {
 
         } catch (err) {
             console.error(err);
-            alert('File upload failed: ' + err.message);
+            Swal.fire({
+                title: "Upload Failed",
+                text: 'File upload failed: ' + err.message,
+                icon: "error",
+                draggable: true
+            });
         }
         setUploading(false);
     };
@@ -156,7 +162,16 @@ const MeetingRoom = () => {
                         {camOn ? 'Cam' : 'X'}
                     </button>
                     <button
-                        onClick={() => { alert('Call Ended'); navigate(`/feedback/${bookingId}`); }}
+                        onClick={() => {
+                            Swal.fire({
+                                title: "Call Ended",
+                                icon: "info",
+                                timer: 1500,
+                                showConfirmButton: false,
+                                draggable: true
+                            });
+                            navigate(`/feedback/${bookingId}`);
+                        }}
                         style={{
                             padding: '1rem',
                             borderRadius: '50%',

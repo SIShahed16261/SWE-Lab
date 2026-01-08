@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import Swal from 'sweetalert2';
 
 const BookingPage = () => {
     const { expertId } = useParams();
@@ -49,11 +50,16 @@ const BookingPage = () => {
 
     const handleBooking = () => {
         if (!user) {
-            alert('You must be logged in to book a session.');
+            Swal.fire({
+                title: "Login Required",
+                text: "You must be logged in to book a session.",
+                icon: "info",
+                draggable: true
+            });
             return navigate('/login');
         }
-        if (!selectedSlot) return alert('Please select a time slot');
-        if (!subject) return alert('Please provide a subject');
+        if (!selectedSlot) return Swal.fire("Missing Info", 'Please select a time slot', "warning");
+        if (!subject) return Swal.fire("Missing Info", 'Please provide a subject', "warning");
 
         addBooking({
             expertId: expert.id,
@@ -64,7 +70,15 @@ const BookingPage = () => {
             date: new Date().toISOString() // In real app, we would select specific date based on day of week
         });
 
-        alert('Booking Confirmed!'); // Added alert back
+        // Context handles the actual saving alert, but we can show one here too or rely on context.
+        // Keeping it consistent with previous code which had both.
+        Swal.fire({
+            title: "Success",
+            text: "Booking Request Sent!",
+            icon: "success",
+            timer: 2000,
+            draggable: true
+        });
         navigate('/dashboard');
     };
 

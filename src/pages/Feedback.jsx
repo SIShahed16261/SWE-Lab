@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 const Feedback = () => {
     const { bookingId } = useParams();
@@ -11,7 +12,12 @@ const Feedback = () => {
         e.preventDefault();
         // In real app, submit feedback to API
         console.log('Feedback submitted:', { bookingId, rating, comment });
-        alert('Thank you for your feedback!');
+        Swal.fire({
+            title: "Thank You!",
+            text: "Thank you for your feedback!",
+            icon: "success",
+            draggable: true
+        });
         navigate('/dashboard');
     };
 
